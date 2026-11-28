@@ -34,7 +34,6 @@ small,.muted{color:#aa8194}.panel{background:white;border:1px solid var(--line);
   <div><h1>𝝖ꪱ๋𝘴ჩꪱ๋</h1><small>our little universe ♡</small></div>
   <div class="top-actions"><small id="who"></small><button id="logout" class="hidden">Log out</button></div>
 </header>
-
 <section id="auth" class="panel">
   <h2>Welcome to your little world ♡</h2>
   <p class="muted">Sign in to your private shared space.</p>
@@ -45,7 +44,6 @@ small,.muted{color:#aa8194}.panel{background:white;border:1px solid var(--line);
     <small id="authmsg">Both people need their own account. The site owner must add both account IDs to the couple allowlist in Supabase.</small>
   </div>
 </section>
-
 <main id="app" class="hidden">
   <nav class="nav" id="nav">
     <button data-page="home" class="active">Home</button><button data-page="moods">OC moods</button>
@@ -53,7 +51,6 @@ small,.muted{color:#aa8194}.panel{background:white;border:1px solid var(--line);
     <button data-page="pictures">Picture day</button><button data-page="hearts">Heart spam</button>
     <button data-page="chat">Chatbox</button>
   </nav>
-
   <section class="page" id="page-home">
     <div class="panel">
       <h2>Welcome home ♡</h2><p class="muted">A tiny place for two favourite humans.</p>
@@ -66,7 +63,6 @@ small,.muted{color:#aa8194}.panel{background:white;border:1px solid var(--line);
     </div>
     <div class="panel"><h2>Recent little moments</h2><div id="recent" class="feed muted">Nothing here yet. Start with a note or a heart ♡</div></div>
   </section>
-
   <section class="page hidden" id="page-moods">
     <div class="grid">
       <div class="panel">
@@ -79,25 +75,20 @@ small,.muted{color:#aa8194}.panel{background:white;border:1px solid var(--line);
       </div>
     </div>
   </section>
-
   <section class="page hidden" id="page-notes">
     <div class="panel"><h2>Notes for each other 💌</h2><textarea id="noteText" maxlength="2000" placeholder="Leave a little note..."></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="primary" id="addNote">Save note ♡</button></div></div>
     <div class="panel"><h2>Your notes</h2><div id="notesList" class="feed"></div></div>
   </section>
-
   <section class="page hidden" id="page-kiss">
     <div class="panel" style="text-align:center"><div style="font-size:55px">😘</div><h2>Send a little kiss</h2><p class="muted">A tiny notification for your person.</p><button class="primary" id="sendKiss">Send kiss ♡</button></div>
   </section>
-
   <section class="page hidden" id="page-pictures">
     <div class="panel"><h2>Lil Picture Day 📸</h2><p class="muted">Only share photos you both feel comfortable keeping in this private album.</p><input id="photoFile" type="file" accept="image/*"><input id="photoCaption" maxlength="180" placeholder="A little caption..." style="margin-top:8px"><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="primary" id="uploadPhoto">Upload picture</button></div></div>
     <div class="panel"><h2>Our album</h2><div id="photosList" class="grid"></div></div>
   </section>
-
   <section class="page hidden" id="page-hearts">
     <div class="panel" style="text-align:center"><div style="font-size:48px">💗💗💗</div><h2>Heart spam</h2><p class="muted">Send a burst of hearts to your person.</p><button class="primary" id="sendHeart">SEND HEARTS ♡</button><div class="counter" id="heartTotal">0</div><small>hearts sent in total</small></div>
   </section>
-
   <section class="page hidden" id="page-chat">
     <div class="panel"><h2>A lil chatbox 💬</h2><div id="chatList" class="feed" style="min-height:220px"></div>
       <textarea id="chatText" maxlength="3000" placeholder="Type a message..."></textarea>
@@ -108,11 +99,10 @@ small,.muted{color:#aa8194}.panel{background:white;border:1px solid var(--line);
 <div id="toast" class="panel hidden" role="status"></div>
 <footer class="muted" style="text-align:center;padding:20px;font-size:12px">made with ♡ for two · 𝝖ꪱ๋𝘴ჩꪱ๋</footer>
 </div>
-
 <script>
-/* 1. Paste your Supabase project URL and anon/public key here. Never use a service_role key in browser code. */
-const SUPABASE_URL = "PASTE_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY";
+/* Supabase project configuration. Use only the publishable/anon key in browser code. */
+const SUPABASE_URL = "https://mvzeeetxskxefmmdncrd.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_3Eh5sEyqhlXO3oiUuo28ig_5fqa5fmx";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const pets = {
@@ -120,7 +110,6 @@ const pets = {
   Yoru:{Happy:"https://files.catbox.moe/lgi0o7.png",Sad:"https://files.catbox.moe/2xz7fn.png",Angry:"https://files.catbox.moe/k3wao4.png",Sleeping:"https://files.catbox.moe/45437v.png",Love:"https://files.catbox.moe/41vhgo.png",Music:"https://files.catbox.moe/qannb4.png"}
 };
 let user=null, channel=null, events=[], notes=[], messages=[], photos=[], moods={};
-
 const $=id=>document.getElementById(id);
 function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3500)}
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
