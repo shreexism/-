@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8dce8">
+<title>𝝖ꪱ๋𝘴ჩꪱ๋</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--pink:#e99abb;--deep:#99516f;--pale:#fff1f6;--line:#f2d4e1;--ink:#70465a}
+*{box-sizing:border-box}body{margin:0;background:#fff8fb;color:var(--ink);font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:white;color:var(--deep);padding:10px 14px;border-radius:16px}
+button.primary{background:var(--pink);color:white;border-color:var(--pink)}button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);outline-color:var(--pink)}
+textarea{resize:vertical;min-height:78px}.wrap{max-width:850px;margin:auto;padding:18px}
+header{background:#f9e0ea;border-radius:22px;padding:20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:27px;margin:0;color:var(--deep)}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 7px}
+small,.muted{color:#aa8194}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 20px #dca9bf18}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.nav{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.nav button{white-space:nowrap}.nav button.active{background:var(--pink);color:white}
+.petrow{display:flex;align-items:center;gap:14px}.petrow img{width:104px;height:104px;object-fit:contain;background:var(--pale);border-radius:16px}
+.moods{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.moods button{padding:7px 10px;font-size:12px}
+.stack{display:flex;flex-direction:column;gap:10px}.entry{background:var(--pale);border-radius:14px;padding:11px;overflow-wrap:anywhere}
+.entry.mine{background:#fce3ed;align-self:flex-end;max-width:88%}.entry.theirs{align-self:flex-start;max-width:88%}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input{flex:1}.feed{display:flex;flex-direction:column;gap:9px;max-height:360px;overflow:auto;padding:4px}
+.photo{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:7px}
+.counter{font-size:30px;color:var(--deep);font-weight:bold}.top-actions{display:flex;gap:8px;align-items:center}
+@media(max-width:520px){.wrap{padding:12px}header{padding:15px}h1{font-size:21px}.petrow img{width:84px;height:84px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>𝝖ꪱ๋𝘴ჩꪱ๋</h1><small>our little universe ♡</small></div>
+  <div class="top-actions"><small id="who"></small><button id="logout" class="hidden">Log out</button></div>
+</header>
+
+<section id="auth" class="panel">
+  <h2>Welcome to your little world ♡</h2>
+  <p class="muted">Sign in to your private shared space.</p>
+  <div class="stack">
+    <input id="email" type="email" autocomplete="email" placeholder="Email address">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <div class="row"><button class="primary" id="signin">Sign in</button><button id="signup">Create account</button></div>
+    <small id="authmsg">Both people need their own account. The site owner must add both account IDs to the couple allowlist in Supabase.</small>
+  </div>
+</section>
+
+<main id="app" class="hidden">
+  <nav class="nav" id="nav">
+    <button data-page="home" class="active">Home</button><button data-page="moods">OC moods</button>
+    <button data-page="notes">Notes</button><button data-page="kiss">Kiss</button>
+    <button data-page="pictures">Picture day</button><button data-page="hearts">Heart spam</button>
+    <button data-page="chat">Chatbox</button>
+  </nav>
+
+  <section class="page" id="page-home">
+    <div class="panel">
+      <h2>Welcome home ♡</h2><p class="muted">A tiny place for two favourite humans.</p>
+      <div class="grid">
+        <div class="entry"><h3>Meo's mood</h3><div id="homeMeo">Not set yet</div></div>
+        <div class="entry"><h3>Yoru's mood</h3><div id="homeYoru">Not set yet</div></div>
+        <div class="entry"><h3>♡ Hearts sent</h3><div class="counter" id="heartCount">0</div></div>
+        <div class="entry"><h3>😘 Kisses sent</h3><div class="counter" id="kissCount">0</div></div>
+      </div>
+    </div>
+    <div class="panel"><h2>Recent little moments</h2><div id="recent" class="feed muted">Nothing here yet. Start with a note or a heart ♡</div></div>
+  </section>
+
+  <section class="page hidden" id="page-moods">
+    <div class="grid">
+      <div class="panel">
+        <h2>Meo ♡</h2><div class="petrow"><img id="meoImg" src="https://files.catbox.moe/kych3d.png" alt="Meo"><div><b>Your OC</b><div id="meoMood" class="muted">Happy</div></div></div>
+        <div class="moods" data-pet="Meo"></div>
+      </div>
+      <div class="panel">
+        <h2>Yoru ♡</h2><div class="petrow"><img id="yoruImg" src="https://files.catbox.moe/lgi0o7.png" alt="Yoru"><div><b>Yummers' OC</b><div id="yoruMood" class="muted">Happy</div></div></div>
+        <div class="moods" data-pet="Yoru"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page hidden" id="page-notes">
+    <div class="panel"><h2>Notes for each other 💌</h2><textarea id="noteText" maxlength="2000" placeholder="Leave a little note..."></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="primary" id="addNote">Save note ♡</button></div></div>
+    <div class="panel"><h2>Your notes</h2><div id="notesList" class="feed"></div></div>
+  </section>
+
+  <section class="page hidden" id="page-kiss">
+    <div class="panel" style="text-align:center"><div style="font-size:55px">😘</div><h2>Send a little kiss</h2><p class="muted">A tiny notification for your person.</p><button class="primary" id="sendKiss">Send kiss ♡</button></div>
+  </section>
+
+  <section class="page hidden" id="page-pictures">
+    <div class="panel"><h2>Lil Picture Day 📸</h2><p class="muted">Only share photos you both feel comfortable keeping in this private album.</p><input id="photoFile" type="file" accept="image/*"><input id="photoCaption" maxlength="180" placeholder="A little caption..." style="margin-top:8px"><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="primary" id="uploadPhoto">Upload picture</button></div></div>
+    <div class="panel"><h2>Our album</h2><div id="photosList" class="grid"></div></div>
+  </section>
+
+  <section class="page hidden" id="page-hearts">
+    <div class="panel" style="text-align:center"><div style="font-size:48px">💗💗💗</div><h2>Heart spam</h2><p class="muted">Send a burst of hearts to your person.</p><button class="primary" id="sendHeart">SEND HEARTS ♡</button><div class="counter" id="heartTotal">0</div><small>hearts sent in total</small></div>
+  </section>
+
+  <section class="page hidden" id="page-chat">
+    <div class="panel"><h2>A lil chatbox 💬</h2><div id="chatList" class="feed" style="min-height:220px"></div>
+      <textarea id="chatText" maxlength="3000" placeholder="Type a message..."></textarea>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><label style="font-size:12px"><input id="chatImage" type="file" accept="image/*" style="max-width:190px;padding:5px"></label><button class="primary" id="sendChat">Send ♡</button></div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="panel hidden" role="status"></div>
+<footer class="muted" style="text-align:center;padding:20px;font-size:12px">made with ♡ for two · 𝝖ꪱ๋𝘴ჩꪱ๋</footer>
+</div>
+
+<script>
+/* 1. Paste your Supabase project URL and anon/public key here. Never use a service_role key in browser code. */
+const SUPABASE_URL = "PASTE_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const pets = {
+  Meo:{Happy:"https://files.catbox.moe/kych3d.png",Sad:"https://files.catbox.moe/k6q8ja.png",Angry:"https://files.catbox.moe/6y3ocl.png",Sleeping:"https://files.catbox.moe/68wh2s.png",Love:"https://files.catbox.moe/z7lqc3.png",Music:"https://files.catbox.moe/cscg40.png"},
+  Yoru:{Happy:"https://files.catbox.moe/lgi0o7.png",Sad:"https://files.catbox.moe/2xz7fn.png",Angry:"https://files.catbox.moe/k3wao4.png",Sleeping:"https://files.catbox.moe/45437v.png",Love:"https://files.catbox.moe/41vhgo.png",Music:"https://files.catbox.moe/qannb4.png"}
+};
+let user=null, channel=null, events=[], notes=[], messages=[], photos=[], moods={};
+
+const $=id=>document.getElementById(id);
+function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3500)}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function dateLabel(v){return new Date(v).toLocaleString()}
+function setPage(page){
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ $("page-"+page).classList.remove("hidden");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)setPage(b.dataset.page)});
+function signedInUI(on){
+ $("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on);
+ $("logout").classList.toggle("hidden",!on);$("who").textContent=on?(user.email||"Signed in"):"";
+}
+async function authAction(kind){
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){$("authmsg").textContent="Enter your email and password first.";return}
+ $("authmsg").textContent="Please wait...";
+ const result=kind==="signup"?await client.auth.signUp({email,password}):await client.auth.signInWithPassword({email,password});
+ if(result.error){$("authmsg").textContent=result.error.message;return}
+ if(kind==="signup"&&!result.data.session){$("authmsg").textContent="Check your email to confirm the account, then sign in."}
+ else $("authmsg").textContent="Signed in. Loading your shared space...";
+}
+$("signin").onclick=()=>authAction("signin");$("signup").onclick=()=>authAction("signup");
+$("logout").onclick=async()=>{if(channel)await client.removeChannel(channel);await client.auth.signOut();user=null;signedInUI(false)};
+async function db(table,query){const r=await query;if(r.error)throw r.error;return r.data}
+async function loadAll(){
+ try{
+  const [m,n,e,p,c]=await Promise.all([
+   db("daily_moods",client.from("daily_moods").select("*")),
+   db("notes",client.from("notes").select("*").order("created_at",{ascending:false}).limit(100)),
+   db("activity",client.from("activity").select("*").order("created_at",{ascending:false}).limit(100)),
+   db("photos",client.from("photos").select("*").order("created_at",{ascending:false}).limit(100)),
+   db("messages",client.from("messages").select("*").order("created_at",{ascending:true}).limit(200))
+  ]);
+  moods=Object.fromEntries(m.map(x=>[x.pet_name,x]));
+  notes=n;events=e;photos=p;messages=c;
+  renderAll();
+ }catch(err){toast("Could not load shared data: "+err.message)}
+}
+function renderMoods(){
+ for(const pet of ["Meo","Yoru"]){
+  const mood=moods[pet]?.mood||"Happy";
+  $(pet.toLowerCase()+"Mood").textContent=mood;
+  $(pet.toLowerCase()+"Img").src=pets[pet][mood]||pets[pet].Happy;
+  const wrap=document.querySelector('[data-pet="'+pet+'"]');wrap.innerHTML="";
+  Object.keys(pets[pet]).forEach(m=>{
+   const b=document.createElement("button");b.textContent=m;b.className=m===mood?"primary":"";
+   b.onclick=()=>saveMood(pet,m);wrap.appendChild(b);
+  });
+ }
+ $("homeMeo").textContent=moods.Meo?.mood||"Not set yet";
+ $("homeYoru").textContent=moods.Yoru?.mood||"Not set yet";
+}
+async function saveMood(pet,mood){
+ try{const {error}=await client.from("daily_moods").upsert({pet_name:pet,mood,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"pet_name"});if(error)throw error;toast(pet+"'s mood updated ♡");await loadAll()}
+ catch(e){toast("Mood update failed: "+e.message)}
+}
+function renderNotes(){
+ $("notesList").innerHTML=notes.map(n=>`<div class="entry"><div>${safe(n.body)}</div><small>${safe(n.author_label||"Someone")} · ${dateLabel(n.created_at)}</small></div>`).join("")||'<small class="muted">No notes yet ♡</small>';
+}
+async function signedImageUrl(path){
+ if(!path)return null;
+ const {data,error}=await client.storage.from("couple-images").createSignedUrl(path,3600);
+ if(error){console.warn("Could not create image URL",error);return null}
+ return data.signedUrl;
+}
+async function renderChat(){
+ const rendered=await Promise.all(messages.map(async m=>{
+  const imageUrl=await signedImageUrl(m.image_path);
+  return `<div class="entry ${m.user_id===user.id?"mine":"theirs"}"><small>${safe(m.author_label||"Someone")} · ${dateLabel(m.created_at)}</small><div>${safe(m.body||"")}</div>${imageUrl?`<a href="${safe(imageUrl)}" target="_blank" rel="noopener"><img class="photo" src="${safe(imageUrl)}" alt="Chat attachment"></a>`:""}</div>`;
+ }));
+ $("chatList").innerHTML=rendered.join("");
+ $("chatList").scrollTop=$("chatList").scrollHeight;
+}
+async function renderPhotos(){
+ const rendered=await Promise.all(photos.map(async p=>{
+  const imageUrl=await signedImageUrl(p.image_path);
+  return `<div class="entry">${imageUrl?`<a href="${safe(imageUrl)}" target="_blank" rel="noopener"><img class="photo" src="${safe(imageUrl)}" alt="Shared photo"></a>`:"<small>Image unavailable</small>"}<div>${safe(p.caption||"")}</div><small>${safe(p.author_label||"Someone")} · ${dateLabel(p.created_at)}</small></div>`;
+ }));
+ $("photosList").innerHTML=rendered.join("")||'<small class="muted">No pictures yet ♡</small>';
+}
+function renderStats(){
+ const heart=events.filter(x=>x.kind==="heart").reduce((s,x)=>s+(x.amount||1),0);
+ const kiss=events.filter(x=>x.kind==="kiss").length;
+ $("heartCount").textContent=heart;$("kissCount").textContent=kiss;$("heartTotal").textContent=heart;
+ $("recent").innerHTML=events.slice(0,8).map(e=>`<div class="entry">${e.kind==="kiss"?"😘 A little kiss was sent":`💗 ${e.amount||1} hearts were sent`}<small style="display:block">${dateLabel(e.created_at)}</small></div>`).join("")||"Nothing here yet. Start with a note or a heart ♡";
+}
+async function renderAll(){renderMoods();renderNotes();await Promise.all([renderChat(),renderPhotos()]);renderStats()}
+$("addNote").onclick=async()=>{
+ const body=$("noteText").value.trim();if(!body)return;
+ try{const {error}=await client.from("notes").insert({body,user_id:user.id,author_label:user.email});if(error)throw error;$("noteText").value="";await loadAll();toast("Note saved ♡")}catch(e){toast(e.message)}
+};
+async function sendEvent(kind,amount=1){
+ try{const {error}=await client.from("activity").insert({kind,amount,user_id:user.id});if(error)throw error;await loadAll();toast(kind==="kiss"?"Kiss sent ♡":"Heart spam delivered 💗")}catch(e){toast(e.message)}
+}
+$("sendKiss").onclick=()=>sendEvent("kiss",1);$("sendHeart").onclick=()=>sendEvent("heart",10);
+async function uploadFile(file,folder){
+ if(!file)throw new Error("Choose an image first.");
+ if(!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
+ if(file.size>8*1024*1024)throw new Error("Images must be 8 MB or smaller.");
+ const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"").toLowerCase();
+ const path=`${user.id}/${folder}-${crypto.randomUUID()}.${ext}`;
+ const {error}=await client.storage.from("couple-images").upload(path,file,{contentType:file.type,upsert:false});
+ if(error)throw error;
+ return {path};
+}
+$("uploadPhoto").onclick=async()=>{
+ try{const file=$("photoFile").files[0];const {path}=await uploadFile(file,"album");
+ const {error}=await client.from("photos").insert({image_path:path,image_url:null,caption:$("photoCaption").value.trim(),user_id:user.id,author_label:user.email});
+ if(error)throw error;$("photoFile").value="";$("photoCaption").value="";await loadAll();toast("Added to your album ♡")}
+ catch(e){toast("Upload failed: "+e.message)}
+};
+$("sendChat").onclick=async()=>{
+ try{
+  const body=$("chatText").value.trim(),file=$("chatImage").files[0];if(!body&&!file)return;
+  let image_path=null,image_url=null;if(file){const up=await uploadFile(file,"chat");image_path=up.path}
+  const {error}=await client.from("messages").insert({body,user_id:user.id,author_label:user.email,image_path,image_url});
+  if(error)throw error;$("chatText").value="";$("chatImage").value="";await loadAll();toast("Message sent ♡")
+ }catch(e){toast("Message failed: "+e.message)}
+};
+function subscribe(){
+ if(channel)client.removeChannel(channel);
+ channel=client.channel("couple-live")
+  .on("postgres_changes",{event:"*",schema:"public"},()=>loadAll())
+  .subscribe();
+}
+async function startSession(sessionUser){
+ user=sessionUser;signedInUI(true);
+ const {data:member,error}=await client.from("couple_members").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error||!member){toast("Not allowlisted. Account UUID: "+user.id);$("authmsg").textContent="Account ID: "+user.id+" — add this UUID to couple_members in Supabase SQL Editor.";return}
+ await loadAll();subscribe();setPage("home");
+}
+client.auth.onAuthStateChange((_event,session)=>{if(session?.user)startSession(session.user);else{user=null;signedInUI(false)}});
+client.auth.getSession().then(({data})=>{if(data.session)startSession(data.session.user);else signedInUI(false)});
+</script>
+</body>
+</html>
